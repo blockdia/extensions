@@ -18,7 +18,14 @@ const htmlLang = (locale) => Intl.getCanonicalLocales(locale)[0];
 const people = (extension) =>
   [...extension.original, ...extension.by]
     .map((person) => person.name)
-    .join(" · ");
+    .join(", ");
+const icons = {
+  external:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L10 14M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>',
+  back: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>',
+  search:
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>',
+};
 
 export function editorLink(config, extensionURL) {
   const link = new URL(config.editorURL);
@@ -57,9 +64,9 @@ function page(
 ${entry ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${h(localizedURL(config, locale, route))}">`}${alternates}<link rel="alternate" hreflang="x-default" href="${h(url(config, route))}">
 <link rel="icon" href="${h(url(config, "assets/icon.svg"))}" type="image/svg+xml"><link rel="stylesheet" href="${h(url(config, "assets/style.css"))}">
 <script src="${h(url(config, "assets/gallery.js"))}" type="module"></script></head><body${entry ? ` data-language-entry data-default-locale="${h(config.defaultLocale)}"` : ""}>
-<a class="skip" href="#main">${h(t("skip"))}</a><header class="site-header"><a class="brand" href="${h(localizedURL(config, locale))}"><img src="${h(url(config, "assets/icon.svg"))}" width="32" height="32" alt=""><span>Blockdia <span class="brand-divider">/</span> ${h(t("brand"))}</span></a><div class="header-actions">${entry ? "" : `<nav class="languages" aria-label="${h(t("language"))}">${languageLinks(config, dictionaries, locale, route)}</nav>`}<a class="editor-link" href="${h(config.editorURL)}">${h(t("openEditor"))} <span aria-hidden="true">↗</span></a></div></header>
+<a class="skip" href="#main">${h(t("skip"))}</a><header class="site-header"><a class="brand" href="${h(localizedURL(config, locale))}"><img src="${h(url(config, "assets/icon.svg"))}" width="32" height="32" alt=""><span>Blockdia <span class="brand-divider">/</span> ${h(t("brand"))}</span></a><div class="header-actions">${entry ? "" : `<nav class="languages" aria-label="${h(t("language"))}">${languageLinks(config, dictionaries, locale, route)}</nav>`}<a class="editor-link" href="${h(config.editorURL)}">${h(t("openEditor"))}${icons.external}</a></div></header>
 ${example ? `<div class="preview-note">${h(t("preview"))}</div>` : ""}
-<main id="main">${body}</main><footer><span>${h(t("footer"))}</span><span>Blockdia · <a href="${h(localizedURL(config, locale, "attribution.html"))}">${h(t("attribution"))}</a></span></footer></body></html>\n`;
+<main id="main">${body}</main><footer><span>${h(t("footer"))}</span><a href="${h(localizedURL(config, locale, "attribution.html"))}">${h(t("attribution"))}</a></footer></body></html>\n`;
 }
 
 export function renderGallery(
@@ -82,8 +89,8 @@ export function renderGallery(
       const docsURI = extension.docsTranslations[locale];
       return `<article class="card" data-search="${h([name, extension.name, description, extension.description, ...tags, ...englishTags].join(" ").toLocaleLowerCase(locale))}">
 <a class="cover-link" href="${h(docsURI)}" tabindex="-1" aria-hidden="true"><img class="cover" src="${h(url(config, extension.image))}" alt="" width="600" height="300" loading="lazy"></a>
-<div class="card-body"><div class="card-eyebrow">${h(tags.join(" · ") || t("extension"))}</div><h2><a href="${h(docsURI)}">${h(name)}</a></h2><p class="description">${h(description)}</p><p class="byline">${h(people(extension))}</p>
-<div class="card-actions"><a class="button" href="${h(editorLink(config, extension.extensionURL))}">${h(t("add"))} <span aria-hidden="true">↗</span></a><a href="${h(docsURI)}">${h(t("instructions"))}</a></div></div></article>`;
+<div class="card-body"><ul class="card-tags">${(tags.length ? tags : [t("extension")]).map((tag) => `<li>${h(tag)}</li>`).join("")}</ul><h3><a href="${h(docsURI)}">${h(name)}</a></h3><p class="description">${h(description)}</p><p class="byline">${h(t("authors", { authors: people(extension) }))}</p>
+<div class="card-actions"><a class="button" href="${h(editorLink(config, extension.extensionURL))}">${h(t("add"))}${icons.external}</a><a class="instructions-link" href="${h(docsURI)}">${h(t("instructions"))}</a></div></div></article>`;
     })
     .join("\n");
   return page(
@@ -92,8 +99,8 @@ export function renderGallery(
     locale,
     "",
     t("galleryTitle"),
-    `<section class="hero"><div class="eyebrow">BLOCKDIA EXTENSIONS</div><h1>${h(t("heroTitle"))}</h1><p>${h(t("heroIntro"))}<br>${h(t("heroDetail"))}</p></section>
-<section class="collection" aria-label="${h(t("catalog"))}"><div class="collection-header"><div><h2>${h(t("explore"))}</h2><p id="result-count" role="status" data-one="${h(dictionaries[locale].countOne)}" data-other="${h(dictionaries[locale].countOther)}">${h(t(extensions.length === 1 ? "countOne" : "countOther", { count: extensions.length }))}</p></div><label class="search"><span class="sr-only">${h(t("search"))}</span><input id="search" type="search" placeholder="${h(t("searchPlaceholder"))}" autocomplete="off"></label></div>
+    `<section class="hero"><h1>${h(t("heroTitle"))}</h1><p>${h(t("heroIntro"))}</p><p class="hero-detail">${h(t("heroDetail"))}</p></section>
+<section class="collection" aria-label="${h(t("catalog"))}"><div class="collection-header"><div class="collection-heading"><h2>${h(t("explore"))}</h2><p id="result-count" role="status" data-one="${h(dictionaries[locale].countOne)}" data-other="${h(dictionaries[locale].countOther)}">${h(t(extensions.length === 1 ? "countOne" : "countOther", { count: extensions.length }))}</p></div><label class="search"><span class="sr-only">${h(t("search"))}</span>${icons.search}<input id="search" type="search" placeholder="${h(t("searchPlaceholder"))}" autocomplete="off"></label></div>
 ${extensions.length ? `<div class="cards">${cards}</div><p class="empty" id="no-results" hidden>${h(t("noResults"))}</p>` : `<div class="empty"><h2>${h(t("emptyTitle"))}</h2><p>${h(t("emptyDescription"))}</p></div>`}</section>`,
     { example },
   );
@@ -127,7 +134,7 @@ export function renderExtension(
     locale,
     `${extension.slug}.html`,
     name,
-    `<div class="doc-heading"><a href="${h(localizedURL(config, locale))}">← ${h(t("allExtensions"))}</a><h1>${h(name)}</h1><p>${h(extension.descriptionTranslations[locale] || extension.description)}</p><a class="button" href="${h(editorLink(config, extension.extensionURL))}">${h(t("add"))} ↗</a> <a class="source-link" href="${h(extension.extensionURL)}">${h(t("viewScript"))}</a></div>${fallback}<article class="prose" lang="${h(htmlLang(docsLocale || locale))}">${bodyHTML}</article><aside class="source-note">${h(t("version", { version: extension.version }))} · ${h(extension.license)}<br>${h(t("authors", { authors: people(extension) }))}<br><a href="${h(url(config, `source/${extension.slug}/extension.json`))}">${h(t("sourceRecord"))}</a> · <a href="${h(localizedURL(config, locale, "attribution.html"))}">${h(t("licenseInfo"))}</a></aside>`,
+    `<div class="doc-heading"><a class="back-link" href="${h(localizedURL(config, locale))}">${icons.back}${h(t("allExtensions"))}</a><h1>${h(name)}</h1><p>${h(extension.descriptionTranslations[locale] || extension.description)}</p><div class="doc-actions"><a class="button" href="${h(editorLink(config, extension.extensionURL))}">${h(t("add"))}${icons.external}</a><a class="source-link" href="${h(extension.extensionURL)}">${h(t("viewScript"))}</a></div></div>${fallback}<div class="doc-layout"><article class="prose" lang="${h(htmlLang(docsLocale || locale))}">${bodyHTML}</article><aside class="source-note"><h2>${h(t("licenseInfo"))}</h2><p>${h(t("version", { version: extension.version }))}<br>${h(extension.license)}</p><p>${h(t("authors", { authors: people(extension) }))}</p><div class="source-links"><a href="${h(url(config, `source/${extension.slug}/extension.json`))}">${h(t("sourceRecord"))}</a><a href="${h(localizedURL(config, locale, "attribution.html"))}">${h(t("attribution"))}</a></div></aside></div>`,
     { example },
   );
 }
@@ -143,7 +150,7 @@ export function renderAttribution(
   const entries = extensions
     .map(
       (extension) =>
-        `<section><h2>${h(extension.nameTranslations[locale] || extension.name)}</h2><p>${h(extension.license)} · ${h(people(extension))}</p><ul>${extension.licenseFiles.map((file) => `<li><a href="${h(url(config, `source/${extension.slug}/${file}`))}">${h(file)}</a></li>`).join("")}</ul>${extension.origin.type === "upstream" ? `<p>${h(t("upstream"))}: <a href="${h(`${extension.origin.repository}/blob/${extension.origin.revision}/${extension.origin.path}`)}">${h(t("pinnedSource"))}</a></p>` : ""}</section>`,
+        `<section><h2>${h(extension.nameTranslations[locale] || extension.name)}</h2><p>${h(extension.license)}<br>${h(t("authors", { authors: people(extension) }))}</p><ul>${extension.licenseFiles.map((file) => `<li><a href="${h(url(config, `source/${extension.slug}/${file}`))}">${h(file)}</a></li>`).join("")}</ul>${extension.origin.type === "upstream" ? `<p>${h(t("upstream"))}: <a href="${h(`${extension.origin.repository}/blob/${extension.origin.revision}/${extension.origin.path}`)}">${h(t("pinnedSource"))}</a></p>` : ""}</section>`,
     )
     .join("");
   return page(
@@ -152,7 +159,7 @@ export function renderAttribution(
     locale,
     "attribution.html",
     t("attribution"),
-    `<article class="prose attribution"><h1>${h(t("attribution"))}</h1><p>${h(t("attributionIntro"))}</p>${entries}<h2>${h(t("toolsTitle"))}</h2><p>${h(t("toolsDescription"))}</p><p><a href="${h(url(config, "LICENSE"))}">${h(t("fullLicense"))}</a> · <a href="${h(url(config, "UPSTREAM.md"))}">${h(t("reuseNotes"))}</a></p></article>`,
+    `<article class="prose attribution"><h1>${h(t("attribution"))}</h1><p>${h(t("attributionIntro"))}</p>${entries}<h2>${h(t("toolsTitle"))}</h2><p>${h(t("toolsDescription"))}</p><div class="source-links"><a href="${h(url(config, "LICENSE"))}">${h(t("fullLicense"))}</a><a href="${h(url(config, "UPSTREAM.md"))}">${h(t("reuseNotes"))}</a></div></article>`,
     { example },
   );
 }
@@ -165,7 +172,15 @@ export function renderLanguageEntry(config, dictionaries, route, example) {
     locale,
     route,
     dictionaries[locale].chooseLanguage,
-    `<section class="language-entry"><h1>${config.siteLocales.map((lang) => `<span lang="${h(htmlLang(lang))}">${h(dictionaries[lang].chooseLanguage)}</span>`).join(" / ")}</h1><nav class="languages" aria-label="${h(dictionaries[locale].language)}">${languageLinks(config, dictionaries, null, route)}</nav></section>`,
+    `<section class="language-entry"><h1>${h(dictionaries[locale].chooseLanguage)}</h1>${config.siteLocales
+      .filter((lang) => lang !== locale)
+      .map(
+        (lang) =>
+          `<p lang="${h(htmlLang(lang))}">${h(dictionaries[lang].chooseLanguage)}</p>`,
+      )
+      .join(
+        "",
+      )}<nav class="languages" aria-label="${h(dictionaries[locale].language)}">${languageLinks(config, dictionaries, null, route)}</nav></section>`,
     { example, entry: true },
   );
 }
