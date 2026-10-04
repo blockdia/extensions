@@ -11,6 +11,7 @@ import {
   hash,
 } from "./files.js";
 import { inspectSource, validateTranslations } from "./source.js";
+import { loadSiteLocales, tagIDs } from "./i18n.js";
 import { validateDependencies } from "./dependencies.js";
 
 export async function loadCatalog(
@@ -20,10 +21,15 @@ export async function loadCatalog(
   const config = await readJSON(root, "gallery.config.json");
   keys(
     config,
-    ["name", "siteURL", "editorURL", "locales", "displayLocale"],
+    [
+      "siteURL",
+      "editorURL",
+      "siteLocales",
+      "extensionLocales",
+      "defaultLocale",
+    ],
     "config",
   );
-  nonempty(config.name, "config.name");
   config.siteURL = webURL(siteURL || config.siteURL, "siteURL", {
     directory: true,
     local: !!siteURL,
@@ -31,16 +37,7 @@ export async function loadCatalog(
   config.editorURL = webURL(editorURL || config.editorURL, "editorURL", {
     local: !!editorURL,
   });
-  stringList(config.locales, "config.locales");
-  if (
-    !config.locales.includes("en") ||
-    !config.locales.includes(config.displayLocale) ||
-    config.locales.some((locale) => !/^[a-z]{2,3}(-[a-z0-9]+)*$/.test(locale))
-  ) {
-    throw new Error(
-      "config: locales must include en and displayLocale, using lowercase language codes",
-    );
-  }
+  const dictionaries = await loadSiteLocales(root, config);
   const catalog = await readJSON(root, "catalog.json");
   keys(catalog, ["schemaVersion", "extensions"], "catalog");
   if (catalog.schemaVersion !== 1)
@@ -109,6 +106,17 @@ export async function loadCatalog(
         throw new Error("licenseFiles cannot be empty");
       stringList(manifest.assets, "assets");
       stringList(manifest.tags, "tags");
+      if (manifest.tags.some((tag) => !tagIDs.includes(tag)))
+        throw new Error("Unknown tag ID");
+      if (manifest.docs !== undefined) {
+        keys(manifest.docs, config.siteLocales, "docs");
+        for (const [locale, file] of Object.entries(manifest.docs)) {
+          safePath(file);
+          if (!file.endsWith(".md"))
+            throw new Error(`docs.${locale} must be Markdown`);
+        }
+      }
+      const docs = manifest.docs || {};
       stringList(manifest.targets, "targets");
       if (
         !manifest.targets.length ||
@@ -137,7 +145,7 @@ export async function loadCatalog(
       validateTranslations(
         runtimeTranslations,
         strings,
-        config.locales,
+        config.extensionLocales,
         "runtimeTranslations",
       );
       const metadataTranslations = manifest.metadataTranslations
@@ -149,7 +157,7 @@ export async function loadCatalog(
           name: { string: metadata.name },
           description: { string: metadata.description },
         },
-        config.locales,
+        config.extensionLocales,
         "metadataTranslations",
       );
       const lock = manifest.dependencies
@@ -163,7 +171,7 @@ export async function loadCatalog(
         ...manifest.licenseFiles,
         ...manifest.assets,
         manifest.image,
-        manifest.docs,
+        ...Object.values(docs),
         manifest.metadataTranslations,
         manifest.runtimeTranslations,
         manifest.dependencies,
@@ -173,8 +181,6 @@ export async function loadCatalog(
       for (const file of declared) files.set(file, await read(file));
       if (manifest.image && !/\.(svg|png|jpe?g|webp)$/.test(manifest.image))
         throw new Error("Unsupported image format");
-      if (manifest.docs && !manifest.docs.endsWith(".md"))
-        throw new Error("docs must be Markdown");
       extensions.push({
         slug,
         manifest,
@@ -192,5 +198,11 @@ export async function loadCatalog(
       throw new Error(`${slug}: ${error.message}`, { cause: error });
     }
   }
-  return { root: path.resolve(root), config, extensions, example };
+  return {
+    root: path.resolve(root),
+    config,
+    dictionaries,
+    extensions,
+    example,
+  };
 }

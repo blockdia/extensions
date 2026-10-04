@@ -17,4 +17,4 @@
 
 ## 翻译
 
-英文原文在源码中，简体中文在本目录的 `locales/runtime.json` 中维护。
+英文原文在源码中，简体中文在包根目录的 `locales/runtime.json` 中维护。

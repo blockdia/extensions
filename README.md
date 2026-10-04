@@ -19,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-打开 <http://localhost:8000/>，保持这个终端运行。第一次请求会下载并校验 Face Sensing 的八个固定依赖；之后使用本机缓存。修改内容后刷新网页；修改构建工具后重启开发服务器。
+打开 <http://localhost:8000/>，保持这个终端运行。入口按语言偏好选择页面，也可以直接访问 `/zh-cn/` 或 `/en/`。第一次请求会下载并校验 Face Sensing 的八个固定依赖；之后使用本机缓存。修改内容后刷新网页；修改构建工具后重启开发服务器。
 
 与本地 Blockdia 编辑器联调：
 
@@ -51,7 +51,7 @@ packages/lab/<扩展>/           选中的源码、独立翻译、文档、许�
 templates/basic/              原创开发示例，生产构建不包含
 scripts/lib/                  Blockdia 构建、校验、依赖处理、页面和服务逻辑
 vendor/turbowarp/              原样保留的三个上游解析工具
-website/                      Blockdia 原创样式、搜索与通用图标
+website/                      Blockdia 原创样式、搜索、语言字典与通用图标
 test/                         验证关键发布边界
 docs/                         中文维护文档
 ```
@@ -61,8 +61,9 @@ docs/                         中文维护文档
 1. [复用与原创边界](UPSTREAM.md)：哪些来自上游，哪些由我们维护。
 2. [架构与数据流](docs/architecture.md)：从文件到编辑器加载的过程。
 3. [收录、翻译与升级](docs/maintenance.md)：日常维护步骤和故障定位。
-4. [发布与编辑器接入](docs/publishing.md)：部署产物、URL、缓存和回滚。
-5. [设计取舍与后续建议](docs/design-decisions.md)：已经改进的部分和还未实现的方向。
+4. [网站多语言](docs/i18n.md)：语言选择、网站词条、文档回退与新增语言。
+5. [发布与编辑器接入](docs/publishing.md)：部署产物、URL、缓存和回滚。
+6. [设计取舍与后续建议](docs/design-decisions.md)：已经改进的部分和还未实现的方向。
 
 ## 当前验证边界
 

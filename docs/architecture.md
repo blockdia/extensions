@@ -28,6 +28,8 @@ dist/ → 静态主机 → 编辑器按 URL 加载
 
 ## 翻译
 
+网站由 `loadSiteLocales` 校验独立词典，再由 `buildGallery` 为每个 `siteLocales` 生成静态页面。脚本只构建一次，文档按包清单的语言映射读取；语言策略和维护入口见 [网站多语言](i18n.md)。
+
 英文原文保留在扩展源码里。两个独立 JSON 管理：
 
 - `metadataTranslations`：名称、简介。
@@ -55,7 +57,8 @@ dist/ → 静态主机 → 编辑器按 URL 加载
 | --------------------------------------- | --------------------------------------------------------------------------- |
 | `generated-metadata/extensions-v0.json` | 沿用 TurboWarp 编辑器目录字段，同时附带版本、哈希、来源、targets 和完整 URL |
 | `lab/*.js`                              | 保持兼容的扩展加载路径                                                      |
-| `lab/*.html`、`lab/*/index.html`        | 详情页和支持静态目录路由的别名                                              |
+| `lab/*.html`、`lab/*/index.html`        | 保留旧地址，作为按偏好选择语言的入口                                        |
+| `<locale>/`、`<locale>/lab/*.html`      | 本地化首页、说明、许可和 404 页面                                           |
 | `images/`、`assets/`                    | 明确声明的封面与站点资源                                                    |
 | `resources/<slug>/`                     | manifest.assets 显式声明的附加文件                                          |
 | `source/<slug>/`                        | 包内声明的源码、翻译、清单、文档与许可文件                                  |

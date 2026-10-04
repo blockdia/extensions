@@ -12,7 +12,7 @@ cp -R templates/basic packages/blockdia/my-extension
 然后完成这些修改：
 
 1. 修改 `extension.js` 的头部信息和 `getInfo().id`，再修改 `extension.json.id`，三处必须一致。ID 只用字母数字，且不能与已有扩展或内置扩展冲突。
-2. 更新源码行为、中文翻译、封面、README 和许可证。模板中的 Blockdia 作者不是代替实际作者署名的占位许可；请填写真实作者。
+2. 更新源码行为、中文翻译、封面、中英文使用文档和许可证。模板中的 Blockdia 作者不是代替实际作者署名的占位许可；请填写真实作者。
 3. `extension.json` 中的文件路径都相对该扩展包。需要发布的额外文件放进 `assets`；不要依赖目录扫描。
 4. 在 `catalog.json.extensions` 增加 `blockdia/my-extension`。只有这一步才使它成为正式产物。
 5. 执行 `npm run check`，用本地编辑器验证，然后通过 PR 收录。
@@ -41,7 +41,9 @@ cp -R templates/basic packages/blockdia/my-extension
 
 ## 翻译维护
 
-英文保留源码默认文案；中文只在包内 `locales` 编辑。现在维护 `en` 和 `zh-cn`，新增语言需先修改 `gallery.config.json.locales`。
+网站界面、文档和扩展运行翻译独立维护，具体规则见 [网站多语言](i18n.md)。新增网站语言不会自动接受该语言的积木翻译。
+
+英文保留源码默认文案；中文只在包内 `locales` 编辑。现在维护 `en` 和 `zh-cn`，新增语言需先修改 `gallery.config.json.extensionLocales`。
 
 - 积木里的 `[PART]` 等参数标记逐字保留，包括出现次数。
 - 菜单显示文本可以翻译，菜单内部 value 不随翻译改变。

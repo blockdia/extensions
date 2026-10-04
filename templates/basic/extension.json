@@ -3,12 +3,17 @@
   "version": "0.1.0",
   "source": "extension.js",
   "image": "cover.svg",
-  "docs": "README.md",
+  "docs": {
+    "en": "docs/en.md",
+    "zh-cn": "docs/zh-cn.md"
+  },
   "metadataTranslations": "locales/metadata.json",
   "runtimeTranslations": "locales/runtime.json",
   "licenseFiles": ["LICENSE"],
   "assets": [],
-  "tags": ["文本"],
+  "tags": ["text"],
   "targets": ["sprite", "stage"],
-  "origin": { "type": "original" }
+  "origin": {
+    "type": "original"
+  }
 }

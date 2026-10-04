@@ -4,17 +4,30 @@ import { loadCatalog } from "./catalog.js";
 import { readFile, json, hash } from "./files.js";
 import { injectTranslations } from "./source.js";
 import { bundleDependencies } from "./dependencies.js";
-import { renderGallery, renderExtension, renderAttribution } from "./render.js";
+import {
+  renderGallery,
+  renderExtension,
+  renderAttribution,
+  renderLanguageEntry,
+  renderNotFound,
+} from "./render.js";
+import { documentationLocale } from "./i18n.js";
 
 export async function buildGallery(root, options = {}) {
   const catalog = await loadCatalog(root, options);
-  const { config } = catalog;
+  const { config, dictionaries } = catalog;
   const files = new Map();
   const add = (file, content) => {
     if (files.has(file)) throw new Error(`Output collision: ${file}`);
     files.set(file, Buffer.isBuffer(content) ? content : Buffer.from(content));
   };
-  for (const file of ["style.css", "gallery.js", "icon.svg", "unknown.svg"])
+  for (const file of [
+    "style.css",
+    "gallery.js",
+    "locale.js",
+    "icon.svg",
+    "unknown.svg",
+  ])
     add(`assets/${file}`, await readFile(root, `website/${file}`));
   for (const file of ["LICENSE", "UPSTREAM.md"])
     add(file, await readFile(root, file));
@@ -64,6 +77,12 @@ export async function buildGallery(root, options = {}) {
       scratchCompatible: metadata.scratchCompatible,
       extensionURL: new URL(`${slug}.js`, config.siteURL).href,
       docsURI: new URL(`${slug}.html`, config.siteURL).href,
+      docsTranslations: Object.fromEntries(
+        config.siteLocales.map((locale) => [
+          locale,
+          new URL(`${locale}/${slug}.html`, config.siteURL).href,
+        ]),
+      ),
       version: manifest.version,
       license: metadata.license,
       licenseFiles: manifest.licenseFiles,
@@ -74,30 +93,71 @@ export async function buildGallery(root, options = {}) {
       sha256: hash(script),
     };
     extensions.push(extension);
-    const markdown = manifest.docs
-      ? entry.files.get(manifest.docs).toString("utf8")
-      : "";
-    add(
+    for (const locale of config.siteLocales) {
+      const docs = manifest.docs || {};
+      const docsLocale = documentationLocale(
+        docs,
+        locale,
+        config.defaultLocale,
+      );
+      const markdown = docsLocale
+        ? entry.files.get(docs[docsLocale]).toString("utf8")
+        : "";
+      const html = renderExtension(
+        config,
+        dictionaries,
+        locale,
+        extension,
+        markdown,
+        docsLocale,
+        options.example,
+      );
+      add(`${locale}/${slug}.html`, html);
+      add(`${locale}/${slug}/index.html`, html);
+    }
+    // Preserve existing documentation URLs as language-neutral entry points.
+    const entryHTML = renderLanguageEntry(
+      config,
+      dictionaries,
       `${slug}.html`,
-      renderExtension(config, extension, markdown, options.example),
+      options.example,
     );
-    // Directory index also serves extensionless documentation links on plain static hosts.
-    add(
-      `${slug}/index.html`,
-      renderExtension(config, extension, markdown, options.example),
-    );
+    add(`${slug}.html`, entryHTML);
+    add(`${slug}/index.html`, entryHTML);
   }
-  add("index.html", renderGallery(config, extensions, options.example));
+  for (const locale of config.siteLocales) {
+    add(
+      `${locale}/index.html`,
+      renderGallery(config, dictionaries, locale, extensions, options.example),
+    );
+    add(
+      `${locale}/attribution.html`,
+      renderAttribution(
+        config,
+        dictionaries,
+        locale,
+        extensions,
+        options.example,
+      ),
+    );
+    add(`${locale}/404.html`, renderNotFound(config, dictionaries, locale));
+  }
+  add(
+    "index.html",
+    renderLanguageEntry(config, dictionaries, "", options.example),
+  );
   add(
     "attribution.html",
-    renderAttribution(config, extensions, options.example),
+    renderLanguageEntry(
+      config,
+      dictionaries,
+      "attribution.html",
+      options.example,
+    ),
   );
   add("generated-metadata/extensions-v0.json", json({ extensions }));
   add(".nojekyll", "");
-  add(
-    "404.html",
-    '<!doctype html><meta charset="utf-8"><title>未找到页面</title><h1>未找到页面</h1>',
-  );
+  add("404.html", renderNotFound(config, dictionaries, config.defaultLocale));
   const manifest = {
     schemaVersion: 1,
     extensions: extensions.map(

@@ -6,8 +6,11 @@
 
 - `siteURL`：部署根地址，必须以 `/` 结尾，可包含子路径。
 - `editorURL`：添加扩展时打开的编辑器入口。
-- `locales`：允许维护的扩展语言。
-- `displayLocale`：站点卡片优先显示的扩展语言；站点界面目前使用中文。
+- `siteLocales`：发布的网站语言；各语言独立生成静态页面。
+- `defaultLocale`：无可用语言偏好时的默认网站语言。
+- `extensionLocales`：允许维护的扩展语言，与网站语言独立。
+
+网站提供 `/zh-cn/` 和 `/en/`，旧文档地址继续作为中立入口。详见 [网站多语言](i18n.md)。根 `404.html` 使用默认语言，开发服务器可按语言前缀返回本地化 404；普通静态主机是否支持按目录使用不同 404 页面，取决于托管配置。
 
 修改配置后运行 `npm run check`。发布目录为整个 `dist/`，包含 `.nojekyll`。不要发布仓库根目录、node_modules、原始 packages 或依赖缓存。
 
@@ -30,7 +33,7 @@
 
 现有 GUI 的 `src/containers/extension-library.jsx` 还在读取 TurboWarp 的目录，并硬编码脚本、图标、文档和示例的上游地址。接入时应一起调整这些地址，避免“列表是自己的，加载的仍是上游”的混合状态。
 
-本库沿用 `generated-metadata/extensions-v0.json` 的基本字段。建议 GUI 使用一个配置化的 gallery base URL，并优先读取元数据中的 `extensionURL` 和 `docsURI`；旧字段可以作为兼容回退。封面路径在 `image` 字段中，相对于扩展站点根路径。
+本库沿用 `generated-metadata/extensions-v0.json` 的基本字段。建议 GUI 使用一个配置化的 gallery base URL，并优先读取元数据中的 `extensionURL`，文档优先读取当前语言的 `docsTranslations`，没有时使用 `docsURI`；旧字段可以作为兼容回退。封面路径在 `image` 字段中，相对于扩展站点根路径。
 
 特别注意：
 

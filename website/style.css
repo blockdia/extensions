@@ -370,3 +370,54 @@ footer {
     font-size: 30px;
   }
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+.languages a {
+  text-decoration: none;
+}
+.languages [aria-current] {
+  font-weight: 650;
+  text-decoration: underline;
+}
+.language-entry {
+  padding: 60px 0 90px;
+}
+.language-entry h1 {
+  font-size: 28px;
+}
+.language-entry .languages {
+  margin-top: 32px;
+  font-size: 18px;
+  gap: 32px;
+}
+.translation-note {
+  padding: 16px 20px;
+  background: #f5e6ba;
+  border-radius: 8px;
+  line-height: 1.8;
+}
+@media (max-width: 620px) {
+  .site-header {
+    flex-wrap: wrap;
+    padding-block: 20px;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-actions {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}

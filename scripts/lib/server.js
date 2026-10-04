@@ -47,10 +47,17 @@ export function createGalleryServer(getBuild) {
       if (file.endsWith("/")) file += "index.html";
       if (!build.files.has(file) && build.files.has(`${file}.html`))
         file += ".html";
+      if (!build.files.has(file) && build.files.has(`${file}/index.html`))
+        file += "/index.html";
       const bytes = build.files.get(file);
       if (!bytes) {
-        response.writeHead(404);
-        response.end("Not found");
+        const locale = decoded.split("/")[1];
+        const errorPage =
+          build.files.get(`${locale}/404.html`) || build.files.get("404.html");
+        response.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        response.end(
+          request.method === "HEAD" ? undefined : errorPage || "Not found",
+        );
         return;
       }
       const suffix = file.slice(file.lastIndexOf("."));

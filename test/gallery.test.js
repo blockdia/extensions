@@ -228,13 +228,16 @@ test("HTML in metadata and documentation cannot become page script", async (t) =
     },
   });
   await fs.writeFile(
-    path.join(root, packagePath, "README.md"),
+    path.join(root, packagePath, "docs/zh-cn.md"),
     "# Demo\n<script>alert(1)</script>\n[bad](javascript:alert(1))",
   );
   const build = await buildGallery(root);
-  assert.doesNotMatch(build.files.get("index.html").toString(), /<img src=x/);
   assert.doesNotMatch(
-    build.files.get(`${slug}.html`).toString(),
+    build.files.get("zh-cn/index.html").toString(),
+    /<img src=x/,
+  );
+  assert.doesNotMatch(
+    build.files.get(`zh-cn/${slug}.html`).toString(),
     /<script>alert|href="javascript:/,
   );
 });
@@ -250,11 +253,11 @@ test("site subpaths and editor links use configured URLs", async (t) => {
     "https://example.org/gallery/test/example.js",
   );
   assert.match(
-    build.files.get("index.html").toString(),
+    build.files.get("zh-cn/index.html").toString(),
     /https:\/\/example.org\/gallery\/assets\/style.css/,
   );
   assert.match(
-    build.files.get("index.html").toString(),
+    build.files.get("zh-cn/index.html").toString(),
     /https:\/\/editor.example.org\/playground\?extension=/,
   );
 });
@@ -384,7 +387,19 @@ test("server serves only artifact routes, CORS and correct MIME; errors fail clo
   assert.equal(script.status, 200);
   assert.match(script.headers.get("content-type"), /javascript/);
   assert.equal(script.headers.get("access-control-allow-origin"), "*");
-  assert.equal((await fetch(`${origin}/${slug}`)).status, 200);
+  for (const route of [
+    slug,
+    `en/${slug}`,
+    `zh-cn/${slug}/`,
+    "en",
+    "en/",
+    "zh-cn/",
+  ]) {
+    assert.equal((await fetch(`${origin}/${route}`)).status, 200);
+  }
+  const missing = await fetch(`${origin}/en/missing`);
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /Page not found/);
   assert.equal((await fetch(`${origin}/.git/config`)).status, 404);
   assert.equal(
     (await fetch(`${origin}/templates/basic/extension.js`)).status,
@@ -421,4 +436,138 @@ test("selected Lab baseline has stable IDs, complete Chinese strings and exactly
     );
     assert.deepEqual(entry.manifest.origin.modifications, []);
   }
+});
+
+test("website dictionaries reject missing, unknown and malformed messages", async (t) => {
+  const { root, writeJSON } = await fixture(t);
+  const file = "website/locales/en.json";
+  const original = JSON.parse(await fs.readFile(path.join(root, file)));
+  const missing = { ...original };
+  delete missing.openEditor;
+  for (const dictionary of [
+    missing,
+    { ...original, typo: "Oops" },
+    { ...original, countOther: "extensions" },
+    { ...original, countOne: "{count} {count}" },
+  ]) {
+    await writeJSON(file, dictionary);
+    await assert.rejects(
+      loadCatalog(root),
+      /openEditor|unknown field|placeholders/,
+    );
+  }
+});
+
+test("website languages are independent of maintained extension translations", async (t) => {
+  const { root, writeJSON } = await fixture(t);
+  const config = JSON.parse(
+    await fs.readFile(path.join(root, "gallery.config.json")),
+  );
+  const dictionary = JSON.parse(
+    await fs.readFile(path.join(root, "website/locales/en.json")),
+  );
+  await writeJSON("gallery.config.json", {
+    ...config,
+    siteLocales: [...config.siteLocales, "fr"],
+  });
+  await writeJSON("website/locales/fr.json", {
+    ...dictionary,
+    languageName: "Français",
+  });
+  const build = await buildGallery(root);
+  assert.ok(build.files.has("fr/index.html"));
+  assert.match(build.files.get("fr/index.html").toString(), /<html lang="fr"/);
+  assert.deepEqual(Object.keys(build.extensions[0].nameTranslations), [
+    "zh-cn",
+  ]);
+  assert.match(build.files.get("fr/index.html").toString(), /Text Example/);
+});
+
+test("localized pages have stable scripts, same-page language links and valid subpath URLs", async (t) => {
+  const { root } = await fixture(t);
+  const siteURL = "https://example.org/gallery/";
+  const build = await buildGallery(root, { siteURL });
+  for (const locale of ["zh-cn", "en"]) {
+    for (const file of [
+      "index.html",
+      `${slug}.html`,
+      `${slug}/index.html`,
+      "attribution.html",
+      "404.html",
+    ])
+      assert.ok(build.files.has(`${locale}/${file}`));
+    const html = build.files.get(`${locale}/${slug}.html`).toString();
+    assert.match(
+      html,
+      /href="https:\/\/example.org\/gallery\/en\/test\/example.html" data-locale="en"/,
+    );
+    assert.match(
+      html,
+      /href="https:\/\/example.org\/gallery\/zh-cn\/test\/example.html" data-locale="zh-cn"/,
+    );
+    assert.ok(
+      html.includes(`extension=${encodeURIComponent(siteURL + slug + ".js")}`),
+    );
+    assert.doesNotMatch(html, /data-language-entry/);
+    assert.ok(!build.files.has(`${locale}/${slug}.js`));
+  }
+  assert.match(build.files.get("en/index.html").toString(), /1 extension</);
+  assert.match(build.files.get("zh-cn/index.html").toString(), /1 个扩展</);
+  for (const file of [
+    "index.html",
+    `${slug}.html`,
+    `${slug}/index.html`,
+    "attribution.html",
+  ])
+    assert.match(build.files.get(file).toString(), /data-language-entry/);
+  // Every internal page/resource URL resolves in the artifact, including subpaths.
+  for (const [file, bytes] of build.files) {
+    if (!file.endsWith(".html")) continue;
+    for (const match of bytes.toString().matchAll(/(?:href|src)="([^"]+)"/g)) {
+      const link = new URL(match[1].replaceAll("&amp;", "&"), siteURL + file);
+      if (!link.href.startsWith(siteURL)) continue;
+      let target = decodeURIComponent(
+        link.pathname.slice(new URL(siteURL).pathname.length),
+      );
+      if (!target || target.endsWith("/")) target += "index.html";
+      assert.ok(build.files.has(target), `${file} links to missing ${target}`);
+    }
+  }
+  assert.equal(build.extensions[0].docsURI, siteURL + slug + ".html");
+  assert.equal(
+    build.extensions[0].docsTranslations.en,
+    siteURL + "en/" + slug + ".html",
+  );
+});
+
+test("missing document languages are visibly identified, with safe declared source paths", async (t) => {
+  const { root, packagePath, manifest, writeJSON } = await fixture(t);
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    docs: { en: manifest.docs.en },
+  });
+  const build = await buildGallery(root);
+  const html = build.files.get(`zh-cn/${slug}.html`).toString();
+  assert.match(html, /这份说明暂时没有简体中文版/);
+  assert.match(html, /<article class="prose" lang="en">/);
+  assert.doesNotMatch(
+    build.files.get(`en/${slug}.html`).toString(),
+    /class="translation-note"/,
+  );
+  assert.ok(!build.files.has(`source/${slug}/docs/zh-cn.md`));
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    docs: { en: "../private.md" },
+  });
+  await assert.rejects(loadCatalog(root), /Unsafe relative path/);
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    docs: { en: "docs/en.txt" },
+  });
+  await assert.rejects(loadCatalog(root), /must be Markdown/);
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    tags: ["摄像头"],
+  });
+  await assert.rejects(loadCatalog(root), /Unknown tag ID/);
 });

@@ -29,9 +29,10 @@ Face Sensing 的 `dependencies.json` 仅选择上游锁文件中该扩展使用�
 - `scripts/lib/source.js`：在复用解析器外增加 ID 一致性、翻译完整性、占位符一致性、冲突 ID 和内联翻译限制。
 - `scripts/lib/dependencies.js`：每扩展锁文件、按需下载、哈希校验、离线构建、两个 Scratch.external API 的依赖内嵌。
 - `scripts/lib/build.js`：静态产物、兼容目录 JSON、源码与许可证分发、产物哈希清单。
-- `scripts/lib/render.js`、`website/`：新的中文扩展库网站、搜索、详情页、移动端布局和通用图标。
+- `scripts/lib/render.js`、`website/`：新的中英文扩展库网站、搜索、详情页、语言切换、移动端布局和通用图标。
 - `scripts/lib/server.js`、`scripts/dev.js`：只服务构建产物的开发服务器、失败关闭和开发模板预览。
-- 本地扩展清单、中文文案和翻译、维护文档、测试、CI 配置。
+- `scripts/lib/i18n.js`：网站词条契约、字典校验、文档语言回退；未引入上游全量网站翻译或同步工具。
+- 本地扩展清单、网站中英文文案、扩展中文翻译、中英文使用说明、维护文档、测试、CI 配置。
 - `templates/basic/`：Blockdia 原创开发示例，JS 采用 MIT。
 
 原创网站、构建工具、文档与翻译采用 GPL-3.0-only。扩展和第三方依赖继续遵循各自许可证，不统一改写其许可。
