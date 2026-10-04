@@ -571,3 +571,32 @@ test("missing document languages are visibly identified, with safe declared sour
   });
   await assert.rejects(loadCatalog(root), /Unknown tag ID/);
 });
+
+test("catalog and extension pages expose category filters, copy URLs and details", async (t) => {
+  const { root, manifest } = await fixture(t);
+  const siteURL = "https://example.org/gallery/";
+  const build = await buildGallery(root, { siteURL });
+  const scriptURL = `${siteURL}${slug}.js`;
+  for (const locale of ["zh-cn", "en"]) {
+    const home = build.files.get(`${locale}/index.html`).toString();
+    assert.match(home, /id="filters"[^>]* hidden/);
+    assert.match(home, /data-tag-filter=""[^>]*aria-pressed="true"/);
+    for (const tag of manifest.tags) {
+      assert.match(home, new RegExp(`data-tag-filter="${tag}"`));
+      assert.match(home, new RegExp(`data-tags="[^"]*${tag}`));
+    }
+    assert.doesNotMatch(home, /data-tag-filter="(?!"|[a-z]+")/);
+    assert.ok(home.includes(`data-copy="${scriptURL}"`));
+    assert.match(home, /<button[^>]*data-copy[^>]* hidden>/);
+    const page = build.files.get(`${locale}/${slug}.html`).toString();
+    assert.ok(page.includes(`value="${scriptURL}"`));
+    assert.match(page, /id="announce" role="status"/);
+    for (const target of manifest.targets)
+      assert.match(
+        page,
+        new RegExp(
+          `${target === "sprite" ? "(角色|Sprites)" : "(舞台|Stage)"}`,
+        ),
+      );
+  }
+});

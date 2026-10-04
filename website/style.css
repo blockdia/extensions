@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --color-ground: #f7f8f3;
   --color-surface: #fffefa;
   --color-ink: #203b31;
@@ -10,6 +10,7 @@
   --color-control-border: #7d8f81;
   --color-soft: #e9efe5;
   --color-notice: #f5e6ba;
+  --color-on-action: #fffefa;
   --font-ui:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif;
@@ -19,6 +20,21 @@
   background: var(--color-ground);
   font-synthesis: none;
   line-height: 1.6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ground: #111a16;
+    --color-surface: #18231e;
+    --color-ink: #e3ece6;
+    --color-muted: #a4b3a9;
+    --color-action: #8fd0a9;
+    --color-action-hover: #b0e2c3;
+    --color-border: #2a3a32;
+    --color-control-border: #6d8277;
+    --color-soft: #212f28;
+    --color-notice: #4b4220;
+    --color-on-action: #0e1b14;
+  }
 }
 * {
   box-sizing: border-box;
@@ -39,7 +55,8 @@ a:hover {
   color: var(--color-action-hover);
 }
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+button:focus-visible {
   outline: 3px solid var(--color-action);
   outline-offset: 4px;
 }
@@ -132,7 +149,7 @@ main {
   flex: 1;
 }
 .hero {
-  padding: 36px 0 28px;
+  padding: 32px 0 20px;
 }
 .hero h1 {
   font-size: clamp(28px, 3.2vw, 36px);
@@ -154,12 +171,20 @@ main {
 .collection {
   padding-bottom: 48px;
 }
-.collection-header {
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 20px;
+  padding: 12px 0;
+  background: var(--color-ground);
+  border-bottom: 1px solid var(--color-border);
+}
+.toolbar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 20px;
 }
 .collection-heading {
   display: flex;
@@ -191,10 +216,33 @@ main {
   color: var(--color-muted);
   pointer-events: none;
 }
+.search kbd {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  min-width: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  color: var(--color-muted);
+  font: 12px/20px var(--font-code);
+  text-align: center;
+  pointer-events: none;
+}
+.search input:focus ~ kbd,
+.search input:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+@media (hover: none) {
+  .search kbd {
+    display: none;
+  }
+}
 .search input {
   width: 100%;
   min-height: 44px;
-  padding: 11px 14px 11px 40px;
+  padding: 11px 40px 11px 40px;
   border: 1px solid var(--color-control-border);
   border-radius: 6px;
   background: var(--color-surface);
@@ -208,6 +256,40 @@ main {
 }
 .search input:hover {
   border-color: var(--color-action);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--color-action);
+  background: var(--color-soft);
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 600;
+}
+.chip-count {
+  font-size: 12px;
+  opacity: 0.75;
 }
 .cards {
   display: grid;
@@ -248,11 +330,17 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 6px;
   padding: 0;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-size: 12px;
   color: var(--color-muted);
+}
+.card-tags li {
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--color-soft);
+  line-height: 22px;
 }
 .card h3 {
   font-size: 21px;
@@ -284,9 +372,12 @@ main {
 .card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px;
+  padding-top: 4px;
+}
+.card-actions .instructions-link {
+  margin-left: auto;
 }
 .instructions-link {
   display: inline-flex;
@@ -295,6 +386,7 @@ main {
   font-size: 13px;
 }
 .button {
+  position: relative;
   display: inline-flex;
   justify-content: center;
   gap: 9px;
@@ -303,17 +395,75 @@ main {
   background: var(--color-action);
   border-radius: 6px;
   padding: 11px 14px;
-  color: var(--color-surface);
+  color: var(--color-on-action);
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
 }
+/* A small block connector echoes the Blockdia mark on primary actions. */
+.button::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 14px;
+  width: 18px;
+  height: 4px;
+  border-radius: 3px 3px 0 0;
+  background: inherit;
+}
 .button:hover {
-  color: var(--color-surface);
+  color: var(--color-on-action);
   background: var(--color-action-hover);
 }
 .button:active {
   background: var(--color-ink);
+  color: var(--color-ground);
+}
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.copy-button:hover {
+  border-color: var(--color-action);
+  background: var(--color-soft);
+}
+.copy-button .icon-done,
+.copy-button[data-state] .icon-copy {
+  display: none;
+}
+.copy-button[data-state="done"] .icon-done {
+  display: block;
+  color: var(--color-action);
+}
+.copy-button[data-state="failed"] .icon-copy {
+  display: block;
+}
+.text-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-action);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.text-button:hover {
+  color: var(--color-action-hover);
 }
 .empty {
   padding: 36px 24px;
@@ -330,6 +480,9 @@ main {
 }
 .empty p {
   margin: 0;
+}
+.empty p + .text-button {
+  margin-top: 8px;
 }
 footer {
   border-top: 1px solid var(--color-border);
@@ -440,6 +593,8 @@ footer a {
   padding: 8px 14px;
 }
 .source-note {
+  position: sticky;
+  top: 24px;
   background: var(--color-soft);
   padding: 20px;
   border-radius: 8px;
@@ -447,12 +602,56 @@ footer a {
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+.source-note section + section,
+.source-note section + .facts,
+.source-note .facts + section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+.url-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: inherit;
+  font: 12px var(--font-code);
+  text-overflow: ellipsis;
+}
+.hint {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+}
+.facts {
+  margin: 0;
+}
+.facts dt {
+  font-size: 15px;
+  font-weight: 650;
+}
+.facts dd {
+  margin: 4px 0 16px;
+}
+.facts dd:last-child {
+  margin-bottom: 0;
+}
+.facts .card-tags {
+  margin: 0;
+}
+.facts .card-tags li {
+  background: var(--color-surface);
+}
 .source-note h2 {
   font-size: 15px;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 .source-note p {
   margin: 0 0 12px;
+}
+.source-note .hint {
+  margin: 8px 0 0;
 }
 .source-links {
   display: flex;
@@ -507,9 +706,16 @@ footer a {
   top: 12px;
   z-index: 1;
 }
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   a,
   .card,
+  .chip,
+  .copy-button,
   .search input {
     transition:
       color 120ms ease-out,
@@ -526,6 +732,7 @@ footer a {
     gap: 24px;
   }
   .source-note {
+    position: static;
     max-width: 780px;
   }
 }
@@ -568,10 +775,23 @@ footer a {
     margin-top: 8px;
     font-size: 13px;
   }
-  .collection-header {
+  .toolbar {
+    position: static;
+    padding-top: 0;
+  }
+  .toolbar-row {
     align-items: stretch;
     flex-direction: column;
     gap: 14px;
+  }
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -18px;
+    padding: 4px 18px;
+  }
+  .chip {
+    flex: none;
   }
   .search {
     width: 100%;

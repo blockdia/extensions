@@ -51,7 +51,7 @@ packages/lab/<扩展>/           选中的源码、独立翻译、文档、许�
 templates/basic/              原创开发示例，生产构建不包含
 scripts/lib/                  Blockdia 构建、校验、依赖处理、页面和服务逻辑
 vendor/turbowarp/              原样保留的三个上游解析工具
-website/                      Blockdia 原创样式、搜索、语言字典与通用图标
+website/                      Blockdia 原创样式（含深色模式）、搜索与分类筛选、复制链接、语言字典与通用图标
 test/                         验证关键发布边界
 docs/                         中文维护文档
 ```
