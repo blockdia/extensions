@@ -1,0 +1,7 @@
+{
+  "name": "Blockdia 扩展库",
+  "siteURL": "https://extensions.blockdia.com/",
+  "editorURL": "https://editor.blockdia.com/editor",
+  "locales": ["en", "zh-cn"],
+  "displayLocale": "zh-cn"
+}

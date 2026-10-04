@@ -1,0 +1,30 @@
+{
+  "name": "@blockdia/extensions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Blockdia curated extension gallery and publishing tools",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:example": "node scripts/dev.js --example",
+    "build": "node scripts/build.js",
+    "validate": "node scripts/validate.js",
+    "test": "node --test",
+    "check": "npm run check-format && npm run validate && npm test && npm run build",
+    "format": "prettier . --write",
+    "check-format": "prettier . --check"
+  },
+  "dependencies": {
+    "espree": "11.0.0",
+    "esquery": "1.6.0",
+    "markdown-it": "14.1.0",
+    "spdx-expression-parse": "4.0.0"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

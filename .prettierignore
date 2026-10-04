@@ -1,0 +1,8 @@
+node_modules/
+dist/
+vendor/
+packages/lab/*/extension.js
+packages/lab/*/cover.svg
+LICENSE
+templates/basic/LICENSE
+package-lock.json

@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "extensions": ["lab/text", "lab/face-sensing", "lab/video-sprites"]
+}

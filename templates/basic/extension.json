@@ -1,0 +1,14 @@
+{
+  "id": "blockdiaExample",
+  "version": "0.1.0",
+  "source": "extension.js",
+  "image": "cover.svg",
+  "docs": "README.md",
+  "metadataTranslations": "locales/metadata.json",
+  "runtimeTranslations": "locales/runtime.json",
+  "licenseFiles": ["LICENSE"],
+  "assets": [],
+  "tags": ["文本"],
+  "targets": ["sprite", "stage"],
+  "origin": { "type": "original" }
+}

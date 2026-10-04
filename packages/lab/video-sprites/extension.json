@@ -1,0 +1,19 @@
+{
+  "id": "videoSprites",
+  "version": "0.1.0",
+  "source": "extension.js",
+  "docs": "README.md",
+  "metadataTranslations": "locales/metadata.json",
+  "runtimeTranslations": "locales/runtime.json",
+  "licenseFiles": ["licenses/MPL-2.0.txt", "licenses/GPL-3.0.txt", "NOTICE.md"],
+  "assets": [],
+  "tags": ["摄像头", "外观"],
+  "targets": ["sprite"],
+  "origin": {
+    "type": "upstream",
+    "repository": "https://github.com/TurboWarp/extensions",
+    "revision": "fe82589bc3da47207ec6085f984145edae928820",
+    "path": "extensions/lab/video-sprites.js",
+    "modifications": []
+  }
+}

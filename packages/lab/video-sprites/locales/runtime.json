@@ -1,0 +1,10 @@
+{
+  "zh-cn": {
+    "_Video Sprites": "视频角色",
+    "_fill sprite with camera": "用摄像头画面填充角色",
+    "_fill [COLOR] with camera": "用摄像头画面填充颜色 [COLOR]",
+    "_change camera zoom by [CAMERA_SCALE_INC]": "将摄像头画面缩放比例增加 [CAMERA_SCALE_INC]",
+    "_set camera zoom [CAMERA_SCALE]": "将摄像头画面缩放比例设为 [CAMERA_SCALE]",
+    "_stop filling with camera": "停止用摄像头画面填充"
+  }
+}
