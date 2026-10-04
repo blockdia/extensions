@@ -10,10 +10,10 @@
 catalog.json + gallery.config.json
               ↓ loadCatalog
 白名单里的 packages/<namespace>/<name>/extension.json
-              ↓ inspectSource / validateTranslations / validateDependencies
+              ↓ inspectSource / validateTranslations / validateDependencies / generateScratchblocks
 已验证的扩展包（未执行 JS）
               ↓ bundleDependencies / injectTranslations
-可直接加载的脚本 + 目录 JSON + 文档页面 + 来源和许可
+可直接加载的脚本 + 目录 JSON + 积木渲染 JSON + 文档页面 + 来源和许可
               ↓ exportBuild
 dist/ → 静态主机 → 编辑器按 URL 加载
 ```
@@ -57,6 +57,7 @@ dist/ → 静态主机 → 编辑器按 URL 加载
 | --------------------------------------- | --------------------------------------------------------------------------- |
 | `generated-metadata/extensions-v0.json` | 沿用 TurboWarp 编辑器目录字段，同时附带版本、哈希、来源、targets 和完整 URL |
 | `lab/*.js`                              | 保持兼容的扩展加载路径                                                      |
+| `scratchblocks/<slug>.json`             | 可直接注册到 scratchblocks-plus 的积木元数据；包清单可显式关闭              |
 | `lab/*.html`、`lab/*/index.html`        | 保留旧地址，作为按偏好选择语言的入口                                        |
 | `<locale>/`、`<locale>/lab/*.html`      | 本地化首页、说明、许可和 404 页面                                           |
 | `images/`、`assets/`                    | 明确声明的封面与站点资源                                                    |
@@ -65,6 +66,8 @@ dist/ → 静态主机 → 编辑器按 URL 加载
 | `build-manifest.json`                   | 扩展来源、源码/脚本哈希、其他输出文件大小和哈希（不自我引用）               |
 
 `exportBuild` 只在全部构建成功后替换已知的 `dist/`。它会移除旧构建里的过期文件，但这不是文件系统级原子部署；线上应让托管平台整批切换 artifact，不边写边对外服务。
+
+积木元数据由 `scripts/lib/scratchblocks.js` 静态提取，纳入目录校验。目录条目的 `scratchblocksURL` 指向生成的 JSON；Face Sensing 通过 `scratchblocks: false` 排除。转换边界和使用方式见 [积木元数据](scratchblocks.md)。
 
 ## 开发服务
 

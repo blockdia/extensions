@@ -90,6 +90,53 @@ test("build never executes extension code and preserves its header", async (t) =
   );
 });
 
+test("scratchblocks JSON is discoverable, hashed, subpath-safe and explicitly optional", async (t) => {
+  const { root, packagePath, manifest, writeJSON } = await fixture(t);
+  const build = await buildGallery(root, {
+    siteURL: "https://example.org/gallery/",
+  });
+  const file = `scratchblocks/${slug}.json`;
+  const metadata = JSON.parse(build.files.get(file));
+  assert.equal(metadata.id, manifest.id);
+  assert.deepEqual(metadata.blocks.join, {
+    spec: "join %1 and %2",
+    inputs: ["%s", "%s"],
+    shape: "reporter",
+  });
+  assert.equal(metadata.translations["zh-cn"].join, "连接 %1 和 %2");
+  assert.equal(
+    build.extensions[0].scratchblocksURL,
+    `https://example.org/gallery/${file}`,
+  );
+  const index = JSON.parse(
+    build.files.get("generated-metadata/extensions-v0.json"),
+  );
+  assert.equal(
+    index.extensions[0].scratchblocksURL,
+    build.extensions[0].scratchblocksURL,
+  );
+  const outputManifest = JSON.parse(build.files.get("build-manifest.json"));
+  assert.equal(outputManifest.files[file].sha256, hash(build.files.get(file)));
+  await exportBuild(root, build);
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    scratchblocks: false,
+  });
+  const disabled = await buildGallery(root);
+  assert.ok(!disabled.files.has(file));
+  assert.ok(!Object.hasOwn(disabled.extensions[0], "scratchblocksURL"));
+  assert.ok(disabled.files.has(`${slug}.js`));
+  await exportBuild(root, disabled);
+  await assert.rejects(fs.access(path.join(root, "dist", file)), {
+    code: "ENOENT",
+  });
+  await writeJSON(`${packagePath}/extension.json`, {
+    ...manifest,
+    scratchblocks: "false",
+  });
+  await assert.rejects(loadCatalog(root), /scratchblocks must be a boolean/);
+});
+
 test("built example registers with translated blocks and usable arguments", async (t) => {
   const { root } = await fixture(t);
   const build = await buildGallery(root);
@@ -387,6 +434,11 @@ test("server serves only artifact routes, CORS and correct MIME; errors fail clo
   assert.equal(script.status, 200);
   assert.match(script.headers.get("content-type"), /javascript/);
   assert.equal(script.headers.get("access-control-allow-origin"), "*");
+  const metadata = await fetch(`${origin}/scratchblocks/${slug}.json`);
+  assert.equal(metadata.status, 200);
+  assert.match(metadata.headers.get("content-type"), /application\/json/);
+  assert.equal(metadata.headers.get("access-control-allow-origin"), "*");
+  assert.equal((await metadata.json()).id, "blockdiaExample");
   for (const route of [
     slug,
     `en/${slug}`,

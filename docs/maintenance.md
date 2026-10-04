@@ -19,6 +19,8 @@ cp -R templates/basic packages/blockdia/my-extension
 
 `npm run dev:example` 仅附加开发模板。`npm run build` 不接受 example 参数，不会因预览过模板而把模板发布出去。
 
+扩展默认同时生成用于文档和论坛的 scratchblocks-plus JSON。`getInfo()` 中用于渲染的字段必须符合 [静态提取规则](scratchblocks.md)；不需要生成（例如已被 scratchblocks-plus 内置支持）的扩展，可在包清单设置 `"scratchblocks": false`。
+
 ## 挑选上游扩展
 
 先阅读代码与许可证，再把所需文件移入独立包；不要复制上游整个目录树。

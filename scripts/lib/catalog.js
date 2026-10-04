@@ -13,6 +13,7 @@ import {
 import { inspectSource, validateTranslations } from "./source.js";
 import { loadSiteLocales, tagIDs } from "./i18n.js";
 import { validateDependencies } from "./dependencies.js";
+import { generateScratchblocks } from "./scratchblocks.js";
 
 export async function loadCatalog(
   root,
@@ -75,11 +76,17 @@ export async function loadCatalog(
           "targets",
           "origin",
           "dependencies",
+          "scratchblocks",
         ],
         "manifest",
       );
       if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(manifest.id))
         throw new Error("Invalid extension id");
+      if (
+        manifest.scratchblocks !== undefined &&
+        typeof manifest.scratchblocks !== "boolean"
+      )
+        throw new Error("scratchblocks must be a boolean");
       if (ids.has(manifest.id))
         throw new Error(`Duplicate extension id: ${manifest.id}`);
       ids.add(manifest.id);
@@ -181,7 +188,7 @@ export async function loadCatalog(
       for (const file of declared) files.set(file, await read(file));
       if (manifest.image && !/\.(svg|png|jpe?g|webp)$/.test(manifest.image))
         throw new Error("Unsupported image format");
-      extensions.push({
+      const entry = {
         slug,
         manifest,
         code,
@@ -193,7 +200,10 @@ export async function loadCatalog(
         metadataTranslations,
         files,
         sourceSHA256: hash(code),
-      });
+      };
+      if (manifest.scratchblocks !== false)
+        entry.scratchblocks = generateScratchblocks(entry);
+      extensions.push(entry);
     } catch (error) {
       throw new Error(`${slug}: ${error.message}`, { cause: error });
     }

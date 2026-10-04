@@ -42,6 +42,8 @@ npm run dev:example      # 附加预览开发模板，不加入正式产物
 
 默认构建地址来自 [gallery.config.json](gallery.config.json)。构建输出是静态文件，无数据库和常驻后端。`dist/` 和 `.cache/` 不提交。
 
+构建还会为动态文字和视频角色生成 `dist/scratchblocks/lab/*.json`，可直接传入 scratchblocks-plus 的 `registerExtension()`，供文档或论坛渲染中英文积木。Face Sensing 已内置于 scratchblocks-plus，不重复生成。生成规则、浏览器和服务端示例见 [积木元数据](docs/scratchblocks.md)。
+
 ## 怎样组织代码
 
 ```text

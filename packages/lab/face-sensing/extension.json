@@ -1,5 +1,6 @@
 {
   "id": "faceSensing",
+  "scratchblocks": false,
   "version": "0.1.0",
   "source": "extension.js",
   "docs": {

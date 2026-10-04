@@ -34,6 +34,8 @@ export async function buildGallery(root, options = {}) {
   const extensions = [];
   for (const entry of catalog.extensions) {
     const { slug, manifest, metadata } = entry;
+    const scratchblocksPath = `scratchblocks/${slug}.json`;
+    if (entry.scratchblocks) add(scratchblocksPath, json(entry.scratchblocks));
     const bundled = await bundleDependencies(
       entry.code,
       entry.dependencies,
@@ -76,6 +78,11 @@ export async function buildGallery(root, options = {}) {
       docs: true,
       scratchCompatible: metadata.scratchCompatible,
       extensionURL: new URL(`${slug}.js`, config.siteURL).href,
+      ...(entry.scratchblocks
+        ? {
+            scratchblocksURL: new URL(scratchblocksPath, config.siteURL).href,
+          }
+        : {}),
       docsURI: new URL(`${slug}.html`, config.siteURL).href,
       docsTranslations: Object.fromEntries(
         config.siteLocales.map((locale) => [
