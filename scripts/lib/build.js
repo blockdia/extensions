@@ -163,6 +163,7 @@ export async function buildGallery(root, options = {}) {
     ),
   );
   add("generated-metadata/extensions-v0.json", json({ extensions }));
+  add("_headers", await readFile(root, "website/_headers"));
   add(".nojekyll", "");
   add("404.html", renderNotFound(config, dictionaries, config.defaultLocale));
   const manifest = {

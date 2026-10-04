@@ -45,7 +45,7 @@ const svg = scratchblocks.render(doc, { style: "scratch3" });
 document.querySelector("#blocks").append(svg);
 ```
 
-同一个 scratchblocks-plus 实例中，每个扩展只注册一次。论坛应在初始化或首次需要该扩展时缓存加载 Promise，之后重复渲染帖子即可。按目录批量加载时，只处理带有 `scratchblocksURL` 的条目。跨域加载需要线上静态主机允许 CORS；开发服务器已支持。
+同一个 scratchblocks-plus 实例中，每个扩展只注册一次。论坛应在初始化或首次需要该扩展时缓存加载 Promise，之后重复渲染帖子即可。按目录批量加载时，只处理带有 `scratchblocksURL` 的条目。跨域加载需要线上静态主机允许 CORS；开发服务器已支持，Cloudflare Pages 由构建产物中的 `_headers` 配置。
 
 中文扩展文本虽然包含在 JSON 中，仍需加载 scratchblocks-plus 的中文语言包。普通英文文本可以直接解析，例如 `show text [Hello!]`。同一个扩展的多个 opcode 可能拥有相同文本（例如兼容菜单与可接受报告积木的菜单版本）；文本渲染不能据此唯一反推原始 opcode。
 
