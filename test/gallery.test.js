@@ -301,7 +301,7 @@ test("site subpaths and editor links use configured URLs", async (t) => {
   );
   assert.match(
     build.files.get("zh-cn/index.html").toString(),
-    /https:\/\/example.org\/gallery\/assets\/style.css/,
+    /href="\/gallery\/assets\/style\.css"/,
   );
   assert.match(
     build.files.get("zh-cn/index.html").toString(),
@@ -551,11 +551,11 @@ test("localized pages have stable scripts, same-page language links and valid su
     const html = build.files.get(`${locale}/${slug}.html`).toString();
     assert.match(
       html,
-      /href="https:\/\/example.org\/gallery\/en\/test\/example.html" data-locale="en"/,
+      /href="\/gallery\/en\/test\/example\.html" data-locale="en"/,
     );
     assert.match(
       html,
-      /href="https:\/\/example.org\/gallery\/zh-cn\/test\/example.html" data-locale="zh-cn"/,
+      /href="\/gallery\/zh-cn\/test\/example\.html" data-locale="zh-cn"/,
     );
     assert.ok(
       html.includes(`extension=${encodeURIComponent(siteURL + slug + ".js")}`),

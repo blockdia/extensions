@@ -49,7 +49,7 @@
 
 首次或无依赖缓存的构建会从锁定地址下载 Face Sensing 的八个依赖并校验 SHA-256。Cloudflare 构建环境需要能够访问这些地址；不要使用 `--offline`。模型最终内嵌到扩展脚本中，运行时不依赖这些 CDN。
 
-`siteURL` 必须与正式地址一致，目前是 `https://extensions.blockdia.com/`。Cloudflare 的 `pages.dev` 预览不会自动改写它：预览页面中的扩展加载链接及目录里的绝对 URL 仍指向正式站。测试预览版扩展时，应在编辑器中手动输入预览域名下的 `/lab/text.js` 等脚本 URL；要让全部生成链接指向独立预览站，可在预览分支修改 `gallery.config.json`，不要合并该临时地址到生产分支。
+`siteURL` 必须与正式地址一致，目前是 `https://extensions.blockdia.com/`。预览站的样式、脚本、图片、语言切换和说明页都使用当前域名，并保留 `siteURL` 的部署子路径。目录里的绝对 URL、复制地址和“添加到编辑器”仍使用正式地址。测试预览版扩展时，可在详情页复制“查看扩展脚本”的链接，在编辑器中手动加载。要让全部生成链接指向独立预览站，可在预览分支修改 `gallery.config.json`，不要合并该临时地址到生产分支。
 
 不要同时启用另一套 Actions 自动上传，以免同一提交重复发布。将来需要人工审批或复用构建 artifact 时，可以关闭 Pages 的自动构建，再用 Actions 和 Wrangler 上传；当前不需要这套流程。
 

@@ -3,6 +3,56 @@ import esquery from "esquery";
 import parseMetadata from "../../vendor/turbowarp/parse-extension-metadata.js";
 import parseTranslations from "../../vendor/turbowarp/parse-extension-translations.js";
 
+// Keep input parsing identical to Runtime._convertBlockForScratchBlocks.
+export const blockInput = /\[(.+?)]/g;
+
+function checkExternalAccess(ast, calls) {
+  const reject = () => {
+    throw new Error("Do not alias or dynamically access Scratch.external");
+  };
+  const couldBeExternal = (key, computed) =>
+    computed
+      ? key.type !== "Literal" || key.value === "external"
+      : (key.name ?? key.value) === "external";
+  // A destructured property (including renames, nested bindings and rest)
+  // has no MemberExpression for the dependency scanner to find.
+  const checkBinding = (pattern) => {
+    if (pattern.name === "Scratch") return;
+    if (
+      pattern.type !== "ObjectPattern" ||
+      pattern.properties.some(
+        (prop) =>
+          prop.type === "RestElement" ||
+          couldBeExternal(prop.key, prop.computed),
+      )
+    )
+      reject();
+  };
+  for (const binding of esquery(
+    ast,
+    'VariableDeclarator[init.name="Scratch"], AssignmentExpression[right.name="Scratch"], AssignmentPattern[right.name="Scratch"]',
+  )) {
+    checkBinding(binding.id ?? binding.left);
+  }
+  // Extensions typically receive Scratch through an immediately invoked wrapper.
+  for (const call of esquery(ast, "CallExpression[callee.params]")) {
+    call.callee.params.forEach((param, index) => {
+      if (call.arguments[index]?.name === "Scratch") checkBinding(param);
+    });
+  }
+  const direct = new Set(calls.map((call) => call.callee.object));
+  for (const access of esquery(
+    ast,
+    'MemberExpression[object.name="Scratch"]',
+  )) {
+    if (
+      couldBeExternal(access.property, access.computed) &&
+      (access.computed || !direct.has(access))
+    )
+      reject();
+  }
+}
+
 export function inspectSource(code) {
   const ast = espree.parse(code, { ecmaVersion: 2022, range: true });
   // These parsers inspect syntax; extension code is never executed by the builder.
@@ -38,6 +88,7 @@ export function inspectSource(code) {
     ast,
     'CallExpression[callee.object.object.name="Scratch"][callee.object.property.name="external"]',
   );
+  checkExternalAccess(ast, externalCalls);
   const dependencies = externalCalls.map((call) => {
     const type = call.callee.property.name;
     const url = call.arguments[0]?.value;
@@ -53,20 +104,6 @@ export function inspectSource(code) {
     }
     return { url, type, range: call.range };
   });
-  // Fail closed for aliases and computed access, which would otherwise escape rewriting.
-  const accesses = esquery(
-    ast,
-    'MemberExpression[object.name="Scratch"][property.name="external"]',
-  );
-  if (
-    accesses.length !== dependencies.length ||
-    esquery(
-      ast,
-      'MemberExpression[object.name="Scratch"][property.value="external"]',
-    ).length
-  ) {
-    throw new Error("Do not alias or dynamically access Scratch.external");
-  }
   // Duplicate translation IDs with different source strings would silently overwrite upstream.
   const seen = new Map();
   for (const call of esquery(
@@ -91,7 +128,10 @@ export function inspectSource(code) {
 }
 
 const placeholders = (text) =>
-  (text.match(/\[[A-Za-z0-9_]+\]|\{[A-Za-z0-9_]+\}/g) || []).sort().join("|");
+  JSON.stringify([
+    (text.match(blockInput) || []).sort(),
+    (text.match(/\{[A-Za-z0-9_]+\}/g) || []).sort(),
+  ]);
 
 export function validateTranslations(translations, strings, locales, label) {
   if (

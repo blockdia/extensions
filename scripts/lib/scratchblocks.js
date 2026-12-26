@@ -1,5 +1,6 @@
 import * as espree from "espree";
 import esquery from "esquery";
+import { blockInput } from "./source.js";
 
 const blockTypes = {
   COMMAND: "command",
@@ -291,7 +292,7 @@ export function generateScratchblocks(entry) {
     if (/@[A-Za-z0-9_-]+|%[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)?/.test(text))
       fail("Block text contains reserved scratchblocks tokens", node);
     const used = [];
-    const result = text.replace(/\[([A-Za-z0-9_]+)\]/g, (_, name) => {
+    const result = text.replace(blockInput, (_, name) => {
       if (!names.includes(name) || used.includes(name))
         fail(`Unknown or repeated input '${name}'`, node);
       used.push(name);
@@ -319,9 +320,7 @@ export function generateScratchblocks(entry) {
     const text = scalar(values.text);
     if (typeof text !== "string")
       fail("Expected a single block text string", values.text);
-    const names = [...text.matchAll(/\[([A-Za-z0-9_]+)\]/g)].map(
-      (match) => match[1],
-    );
+    const names = [...text.matchAll(blockInput)].map((match) => match[1]);
     if (names.length > 9)
       fail("scratchblocks supports at most nine inputs", values.text);
     const args = values.arguments ? properties(values.arguments) : {};

@@ -35,13 +35,13 @@ dist/ → 静态主机 → 编辑器按 URL 加载
 - `metadataTranslations`：名称、简介。
 - `runtimeTranslations`：积木、菜单和扩展内文案。
 
-`parse-extension-translations` 沿用 TurboWarp 的 ID 规则：显式 ID 原样使用，没有 ID 时为 `_` 加英文原文。`validateTranslations` 要求被提供的语言完整覆盖所有静态提取的 ID，拒绝未知 ID 和 `[ARG]` / `{arg}` 简单占位符变化。完全不提供某种语言时保留英文回退。
+`parse-extension-translations` 沿用 TurboWarp 的 ID 规则。显式 ID 原样使用，没有 ID 时为 `_` 加英文原文。`validateTranslations` 要求被提供的语言完整覆盖所有静态提取的 ID，拒绝未知 ID 和 `[ARG]` / `{arg}` 简单占位符变化。方括号参数和 scratchblocks 共用 VM 的匹配规则，包括 `[字符串]` 等非英文参数名。翻译可以调整参数顺序，但要保留每个参数的名称和出现次数。完全不提供某种语言时保留英文回退。
 
 这不是完整 ICU MessageFormat 校验器。需要复数、嵌套插值或动态文案的扩展，必须先扩展解析能力并增加对应测试；不能假定基础占位符检查覆盖所有语法。
 
 ## Face Sensing 依赖
 
-`Scratch.external` 是上游构建标记，不是当前 VM 提供的运行 API。本库保留源码写法，在 `bundleDependencies` 中替换目前需要的 `importModule` 和 `blob`：
+当前 VM 提供 `Scratch.external`。为保证离线可用，构建器会将直接调用的 `Scratch.external.importModule` 和 `Scratch.external.blob` 替换为本地数据。使用解构、别名或动态属性访问可能导致依赖漏打包，因此静态检查会拒绝这些写法。具体步骤如下。
 
 1. 从被选中的扩展读取独立 `dependencies.json`。
 2. 要求 URL 固定到具体 npm 版本或完整 Git commit。
